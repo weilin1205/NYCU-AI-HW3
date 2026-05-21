@@ -1,0 +1,62 @@
+# Project metadata and dependency lock-in for the experiment code.
+# The report appendix includes this file so readers can reproduce the Python
+# environment and see which public libraries were used.
+[project]
+name = "ai-hw3"
+version = "0.1.0"
+description = "Reinforcement learning experiments for Breakout and BipedalWalker."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    # Gymnasium/ALE provide the two environments used in the experiments.
+    "ale-py>=0.11",
+    "autorom[accept-rom-license]>=0.6",
+    "gymnasium[atari,box2d]>=1.2",
+    # Plotting and tabulation libraries generate the report figures and CSV summaries.
+    "matplotlib>=3.10",
+    "moviepy>=2.2",
+    "pandas>=2.3",
+    "pyyaml>=6.0.2",
+    "scipy>=1.16",
+    "seaborn>=0.13",
+    # Stable-Baselines3 implements DQN/PPO/SAC; PyTorch is the neural-network backend.
+    "stable-baselines3[extra]>=2.8.0,<2.9",
+    "swig>=4.3",
+    "torch>=2.11.0",
+    "torchvision>=0.26.0",
+]
+
+[project.scripts]
+# The command used throughout the project: train, evaluate, plot, and export assets.
+ai-hw3 = "ai_hw3.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4",
+    "ruff>=0.14",
+]
+
+[tool.uv.sources]
+# The long training runs used CUDA wheels on Linux GPUs.
+torch = [
+    { index = "pytorch-cu130", marker = "sys_platform == 'linux'" },
+]
+torchvision = [
+    { index = "pytorch-cu130", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

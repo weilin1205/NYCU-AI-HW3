@@ -1,0 +1,47 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments and tool caches
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Logs and temporary outputs
+nohup*.out
+eval_after_seed2.out
+*.log
+pipeline*.sh
+
+# Local report files are not part of the GitHub submission.
+report/
+
+# Large experiment artifacts
+results/runs/
+results/videos/
+results/smoke/
+results/evaluations/evaluation_*.csv
+tensorboard/
+*.monitor.csv
+*.zip
+*.pkl
+
+# Keep compact result summaries and report figures
+!results/
+!results/evaluations/
+!results/evaluations/evaluation_latest.csv
+!results/plots/
+!results/plots/**
+
+# LaTeX build outputs
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz

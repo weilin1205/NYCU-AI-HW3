@@ -1,0 +1,114 @@
+# Central experiment specification used by the command-line interface.
+# The Python code reads this file to decide which environments, algorithms,
+# ablations, seeds, and evaluation settings to run.
+project:
+  name: ai-hw3
+  research_question: >
+    How do preprocessing and algorithm choices affect learning in a pixel-based
+    discrete Atari task versus a continuous-control physics task?
+
+paths:
+  # All models, monitor logs, evaluation CSVs, videos, and plots are written here.
+  results_dir: results
+
+breakout:
+  # Atari experiment: DQN from stacked image frames on Breakout.
+  # `documented_env_id` records the modern Gymnasium/ALE name, while `env_id`
+  # keeps the Stable-Baselines3 no-frame-skip id used by the Atari wrappers.
+  env_id: BreakoutNoFrameskip-v4
+  documented_env_id: ALE/Breakout-v5
+  algo: dqn
+  policy: CnnPolicy
+  train_timesteps: 5000000
+  eval_episodes: 30
+  eval_max_steps_per_episode: 100000
+  checkpoint_freq_timesteps: 250000
+  n_envs: 1
+  frame_stack: 4
+  variants:
+    # Baseline follows the usual DQN-style Atari preprocessing choices.
+    baseline:
+      clip_reward: true
+      terminal_on_life_loss: true
+      description: Standard Atari preprocessing used by many DQN baselines.
+    # Ablation 1 tests whether raw reward scale destabilizes Q-learning.
+    no_reward_clip:
+      clip_reward: false
+      terminal_on_life_loss: true
+      description: Tests whether clipped rewards stabilize learning.
+    # Ablation 2 tests whether life-loss episode boundaries help credit assignment.
+    no_life_loss_terminal:
+      clip_reward: true
+      terminal_on_life_loss: false
+      description: Tests whether treating life loss as terminal changes learning.
+  dqn:
+    # These are the DQN hyperparameters passed directly to Stable-Baselines3.
+    buffer_size: 100000
+    learning_starts: 50000
+    batch_size: 32
+    learning_rate: 0.0001
+    gamma: 0.99
+    train_freq: 4
+    gradient_steps: 1
+    target_update_interval: 10000
+    exploration_fraction: 0.1
+    exploration_final_eps: 0.01
+    optimize_memory_usage: false
+
+bipedal:
+  # Continuous-control experiment: compare on-policy PPO and off-policy SAC.
+  env_id: BipedalWalker-v3
+  policy: MlpPolicy
+  train_timesteps: 1000000
+  eval_episodes: 30
+  eval_max_steps_per_episode: 5000
+  checkpoint_freq_timesteps: 100000
+  variants:
+    # Training terrain factor used in the train/eval generalization matrix.
+    normal:
+      hardcore: false
+      description: Train on the flat-terrain distribution.
+    hardcore:
+      hardcore: true
+      description: Train directly on the hardcore terrain distribution.
+  eval_envs:
+    # Every trained BipedalWalker policy is evaluated on both terrains.
+    normal:
+      hardcore: false
+      description: Same terrain distribution as the normal training set.
+    hardcore:
+      hardcore: true
+      description: Harder terrain used as a robustness check.
+  algorithms:
+    ppo:
+      # PPO collects batches from 8 vectorized environments before policy updates.
+      n_envs: 8
+      normalize: true
+      learning_rate: 0.0003
+      n_steps: 2048
+      batch_size: 64
+      n_epochs: 10
+      gamma: 0.99
+      gae_lambda: 0.95
+      clip_range: 0.2
+      ent_coef: 0.0
+      vf_coef: 0.5
+      max_grad_norm: 0.5
+    sac:
+      # SAC uses replay to reuse transitions from a single serial environment.
+      n_envs: 1
+      normalize: true
+      learning_rate: 0.0003
+      buffer_size: 300000
+      learning_starts: 10000
+      batch_size: 256
+      tau: 0.005
+      gamma: 0.99
+      train_freq: 1
+      gradient_steps: 1
+
+smoke:
+  # Tiny runs used only to verify that dependencies and wrappers are wired correctly.
+  breakout_timesteps: 64
+  bipedal_timesteps: 64
+  eval_episodes: 1
